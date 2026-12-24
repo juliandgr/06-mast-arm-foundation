@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self';" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Mast Arm &amp; Foundation — Blue Hour Diorama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <span class="loading-title">Mast Arm &amp; Foundation</span>
+        <span class="loading-sub" id="loading-sub">Preparing dusk intersection…</span>
+      </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <!-- Top Header -->
+    <header class="hud-header">
+      <div class="title-block">
+        <span class="eyebrow">Conceptual Field Simulation</span>
+        <h1>Mast Arm &amp; Foundation</h1>
+      </div>
+      <div class="header-actions">
+        <div class="status-pill is-clear" id="status-pill" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="status-text">Adequate Margin</span>
+        </div>
+        <div class="unit-toggle" role="group" aria-label="Unit system">
+          <button type="button" id="btn-unit-us" class="is-active" data-unit="us">US</button>
+          <button type="button" id="btn-unit-si" data-unit="si">SI</button>
+        </div>
+        <button
+          type="button"
+          id="btn-panel-toggle"
+          class="icon-btn panel-toggle-mobile"
+          title="Toggle controls"
+          aria-label="Toggle controls"
+          aria-expanded="true"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Telemetry Strip -->
+    <aside class="telemetry-strip" aria-label="Live mast arm telemetry">
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Wind Pressure</span><span class="lbl-short">QZ</span></span>
+        <span class="metric-value" id="metric-qz">-- psf</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Overturn Mom.</span><span class="lbl-short">MU</span></span>
+        <span class="metric-value" id="metric-mu">-- k-ft</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Demand / Cap</span><span class="lbl-short">D/C</span></span>
+        <span class="metric-value" id="metric-dc">--</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Tip Sway</span><span class="lbl-short">SWAY</span></span>
+        <span class="metric-value" id="metric-sway">-- in</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Base Tilt</span><span class="lbl-short">TILT</span></span>
+        <span class="metric-value" id="metric-tilt">--°</span>
+      </div>
+    </aside>
+
+    <!-- Interactive Control Panel -->
+    <section class="control-panel" id="control-panel" aria-label="Simulation controls">
+      <div class="panel-section">
+        <div class="section-label">Scenarios</div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn is-active" data-preset="calm">Calm Dusk</button>
+          <button type="button" class="preset-btn" data-preset="gust">High Gust</button>
+          <button type="button" class="preset-btn" data-preset="fail">Short Shaft</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-span">Mast Arm Span</label>
+            <span class="ctrl-val" id="val-span">40 ft</span>
+          </div>
+          <input id="ctrl-span" type="range" min="30" max="60" step="2" value="40" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-area">Signal / Sign Area</label>
+            <span class="ctrl-val" id="val-area">28 sf</span>
+          </div>
+          <input id="ctrl-area" type="range" min="16" max="52" step="2" value="28" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-wind">Wind Gust Speed</label>
+            <span class="ctrl-val" id="val-wind">32 mph</span>
+          </div>
+          <input id="ctrl-wind" type="range" min="15" max="115" step="5" value="32" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-shaft">Drilled Shaft Depth</label>
+            <span class="ctrl-val" id="val-shaft">18 ft</span>
+          </div>
+          <input id="ctrl-shaft" type="range" min="8" max="26" step="1" value="18" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-soil">Soil Stiffness</label>
+            <span class="ctrl-val" id="val-soil">Medium Sand</span>
+          </div>
+          <select id="ctrl-soil">
+            <option value="soft">Soft Clay (Low Lateral)</option>
+            <option value="sand" selected>Medium Sand (Moderate)</option>
+            <option value="stiff">Stiff Clay / Rock (High)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-label">Camera View</div>
+        <div class="preset-row">
+          <button type="button" class="cam-btn is-active" data-cam="overview">Overview</button>
+          <button type="button" class="cam-btn" data-cam="shaft">Shaft</button>
+          <button type="button" class="cam-btn" data-cam="tip">Tip Sway</button>
+        </div>
+      </div>
+
+      <div class="panel-section toggles-grid">
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-cutaway" checked />
+          <span>Shaft View</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-wind" checked />
+          <span>Wind Flow</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-traffic" checked />
+          <span>Traffic</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-collar" />
+          <span>Shear Collar</span>
+        </label>
+      </div>
+
+      <div class="panel-note" id="panel-advisory">
+        Click the signal pole anytime to open its live bending moment diagram (steel E = 29,000 ksi).
+      </div>
+    </section>
+
+    <!-- Click-on-Pole Bending Moment Diagram Pop-up -->
+    <div class="modal-backdrop" id="moment-modal" hidden>
+      <div class="modal-card moment-card" role="dialog" aria-modal="true" aria-labelledby="moment-modal-title">
+        <div class="modal-head">
+          <div>
+            <span class="eyebrow" style="margin-bottom:1px">Euler-Bernoulli · E = 29,000 ksi (200 GPa)</span>
+            <h2 id="moment-modal-title">Signal Pole Moment Diagram</h2>
+          </div>
+          <button type="button" id="btn-moment-close" class="icon-btn" aria-label="Close">×</button>
+        </div>
+        <div class="moment-svg-wrap" id="moment-svg-wrap">
+          <svg id="moment-svg" viewBox="0 0 380 220" width="100%" height="220" aria-label="Bending moment diagram"></svg>
+        </div>
+        <div class="moment-stats">
+          <div><span>M Base</span><strong id="ms-mbase">--</strong></div>
+          <div><span>M Clamp</span><strong id="ms-mclamp">--</strong></div>
+          <div><span>Shaft Cap</span><strong id="ms-mcap">--</strong></div>
+          <div><span>I Arm</span><strong id="ms-iarm">--</strong></div>
+          <div><span>Tip δ</span><strong id="ms-tip">--</strong></div>
+          <div><span>D / C</span><strong id="ms-dc">--</strong></div>
+        </div>
+        <p class="modal-desc" style="font-size:10.5px">
+          Conceptual educational diagram only — not for AASHTO design or PE sign-off. Adjust sliders behind or reopen by clicking the signal pole.
+        </p>
+      </div>
+    </div>
+
+    <!-- Recording Progress Overlay -->
+    <div class="record-banner" id="record-banner" hidden>
+      <span class="rec-dot"></span>
+      <span id="record-status-text">Recording 1:1 2K orbit… 0%</span>
+      <button type="button" id="btn-record-stop" class="btn-stop">Stop</button>
+    </div>
+
+    <!-- Discreet Export Dialog -->
+    <div class="modal-backdrop" id="record-modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="record-modal-title">
+        <div class="modal-head">
+          <h2 id="record-modal-title">Export Showcase Clip</h2>
+          <button type="button" id="btn-record-close" class="icon-btn" aria-label="Close">×</button>
+        </div>
+        <p class="modal-desc">
+          Runs a smooth 16-second automated orbit and downloads the composited canvas recording (H.264/VP8 preferred). Press <code>R</code> anytime to toggle.
+        </p>
+        <div class="aspect-options" role="radiogroup" aria-label="Aspect ratio">
+          <button type="button" class="aspect-btn is-active" data-aspect="1:1">
+            <strong>1:1 Square</strong>
+            <span id="lbl-aspect-1x1">1440 × 1440</span>
+          </button>
+          <button type="button" class="aspect-btn" data-aspect="16:9">
+            <strong>16:9 Wide</strong>
+            <span id="lbl-aspect-16x9">2560 × 1440</span>
+          </button>
+        </div>
+        <div class="res-options" role="radiogroup" aria-label="Resolution">
+          <button type="button" class="res-btn" data-res="1080p">
+            <strong>1080p</strong>
+            <span>16 Mbps</span>
+          </button>
+          <button type="button" class="res-btn is-active" data-res="2k">
+            <strong>2K QHD</strong>
+            <span>28 Mbps</span>
+          </button>
+          <button type="button" class="res-btn" data-res="4k">
+            <strong>4K UHD</strong>
+            <span>48 Mbps</span>
+          </button>
+        </div>
+        <p class="mobile-hint" id="mobile-rec-hint" hidden>
+          Tip: Desktop Chrome delivers smoother frame pacing for 2K/4K export.
+        </p>
+        <div class="modal-actions">
+          <button type="button" id="btn-record-cancel" class="btn-secondary">Cancel</button>
+          <button type="button" id="btn-record-start" class="btn-primary">Start 16s Recording</button>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      id="fps-pill"
+      class="fps-pill"
+      title="Click to minimize/expand FPS readout"
+      aria-label="Toggle FPS counter"
+    >
+      <span class="fps-dot" id="fps-dot"></span>
+      <span id="fps-text">-- FPS</span>
+    </button>
+
+    <!-- Discreet Info / Disclaimer & Credit Footer -->
+    <footer class="hud-footer">
+      <span class="footer-copy">
+        <strong>Educational visualization only</strong> — not for mast-arm structural design, foundation sizing, or PE sign-off.
+        Always follow AASHTO specs, geotechnical reports, and a licensed PE.
+        <span class="footer-credit">· Created by Julian Gomez</span>
+      </span>
+      <span class="footer-right">
+        <span class="kbd-hint">Click pole for moments · Drag to orbit</span>
+        <button
+          type="button"
+          id="btn-footer-rec"
+          class="footer-rec-btn"
+          title="Export showcase clip (R)"
+          aria-label="Open video export"
+        >
+          <span class="footer-rec-dot" aria-hidden="true"></span>
+          <span>Rec</span>
+        </button>
+      </span>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
